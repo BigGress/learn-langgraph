@@ -1,48 +1,32 @@
-import { createReactAgent } from '@langchain/langgraph/prebuilt';
-import { TavilySearch } from '@langchain/tavily';
+import { HumanMessage } from '@langchain/core/messages';
+import { agentExector, planner } from './src/agent';
+import { app } from './src/graph';
 
-import { z } from 'zod';
-import { model } from './src/models';
 
-// @ts-ignore
-// const search = tool(async ({ query }) => {
-//   if (
-//     query.toLowerCase().includes('sf') ||
-//     query.toLowerCase().includes('san francisco')
-//   ) {
-//     return "It's 60 degrees and foggy.";
-//   }
-//   return "It's 90 degrees and sunny.";
-// }, {
-//   name: 'search',
-//   description: 'Search the web for information',
-//   schema: z.object({
-//     query: z.string().describe('The query to use in your search'),
-//   }),
-// });
-// const search = new BingSerpAPI('8ee04cfac5a743919b1d23233f55c4e2')
-const search = new TavilySearch({
-  maxResults: 5,
-  topic: 'general',
-  tavilyApiKey: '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'
-});
+const main = async () => {
+  // const result = await agentExector.invoke({
+  //   messages: [
+  //     new HumanMessage('What is the winner of the us open?')
+  //   ]
+  // });
 
-const agent = createReactAgent({
-  llm: model,
-  tools: [search],
-});
+  // console.log(result);
 
-(async () => {
-  const result = await agent.invoke({
-    // input: 'What is the weather in San Francisco?',
-    messages: [
-      {
-        role: "user",
-        content: "搜索北京今天的天气",
-      },
-    ]
-  });
-  console.log(result);
+  // const result = await planner.invoke({
+  //   objective: "杭州今天的天气如何？",
+  // });
 
-  debugger;
-})();
+  // console.log(result);
+
+  const config = { recursionLimit: 50 };
+
+  const inputs = {
+    input: '杭州今天的天气如何？'
+  };
+
+  for await (const event of await app.stream(inputs, config)) {
+    console.log(JSON.stringify(event, null, '  '))
+  }
+}
+
+main();

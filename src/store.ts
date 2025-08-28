@@ -1,10 +1,10 @@
 import { Annotation } from '@langchain/langgraph';
 
-const PlanExecuteState = Annotation.Root({
+export const PlanExecuteState = Annotation.Root({
   input: Annotation<string>({
     reducer: (x, y) => y ?? x ?? '',
   }),
-  plan: Annotation<string>({
+  plan: Annotation<string[]>({
     reducer: (x, y) => y ?? x ?? [],
   }),
   pastSteps: Annotation<[string, string][]>({
